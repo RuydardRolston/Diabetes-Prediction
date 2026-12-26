@@ -1,0 +1,1056 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diabetes Risk AI Studio — Interactive ML &amp; FastAPI Platform</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --teal: #059669;
+      --teal-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    /* Header */
+    header {
+      background: linear-gradient(120deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 20px 24px 0;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.2);
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    .brand-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand p {
+      margin: 4px 0 0;
+      color: #cbd5e1;
+      font-size: 0.9rem;
+    }
+    .header-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      text-decoration: none;
+    }
+    .pill:hover { background: rgba(255, 255, 255, 0.24); }
+
+    /* Tabs */
+    nav.tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 0;
+    }
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: #fff; background: rgba(255,255,255,0.08); border-radius: 8px 8px 0 0; }
+    .tab-btn.active {
+      color: #0f172a;
+      background: var(--bg);
+      border-radius: 10px 10px 0 0;
+      border-bottom-color: var(--bg);
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 1180px;
+      margin: 24px auto 56px;
+      padding: 0 20px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 1.18rem;
+    }
+    .card-sub {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    /* Grids */
+    .grid-2 { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 20px; align-items: start; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    @media (max-width: 960px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    /* Stat KPI boxes */
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--subtle); font-weight: 700; }
+    .kpi-val { font-size: 1.6rem; font-weight: 800; margin: 4px 0 2px; color: var(--text); }
+    .kpi-note { font-size: 0.83rem; color: var(--muted); }
+
+    /* Callout boxes */
+    .explain-box {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+    }
+    .explain-box strong { color: #1e40af; }
+    .warn-box {
+      background: var(--amber-soft);
+      border-left: 4px solid var(--amber);
+      border-radius: 8px;
+      padding: 12px 15px;
+      font-size: 0.86rem;
+      color: #78350f;
+    }
+
+    /* Form Controls */
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .preset-label { font-size: 0.82rem; font-weight: 700; color: var(--muted); margin-right: 4px; }
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .preset-btn:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+
+    .field {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      transition: border-color 0.15s;
+    }
+    .field:focus-within { border-color: var(--primary); background: #fff; }
+    .field-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .field-title { font-size: 0.84rem; font-weight: 700; color: var(--text); }
+    .field-unit { font-size: 0.75rem; color: var(--subtle); }
+    .field input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #fff;
+    }
+    .field input:focus { outline: 2px solid rgba(37, 99, 235, 0.2); border-color: var(--primary); }
+    .field-hint {
+      margin-top: 5px;
+      font-size: 0.74rem;
+      color: var(--subtle);
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .status-tag { font-weight: 700; }
+    .status-ok { color: var(--teal); }
+    .status-warn { color: var(--amber); }
+    .status-high { color: var(--rose); }
+
+    .submit-btn {
+      margin-top: 18px;
+      width: 100%;
+      padding: 13px 18px;
+      border: 0;
+      border-radius: 10px;
+      background: linear-gradient(120deg, #2563eb, #1d4ed8);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+    }
+    .submit-btn:hover { filter: brightness(1.06); }
+    .submit-btn:disabled { opacity: 0.65; cursor: wait; }
+
+    /* Prediction Result */
+    .result-hero {
+      border-radius: 12px;
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .result-hero.low { background: var(--teal-soft); border-color: #6ee7b7; }
+    .result-hero.watch { background: #f0fdf4; border-color: #86efac; }
+    .result-hero.moderate { background: var(--amber-soft); border-color: #fcd34d; }
+    .result-hero.high { background: var(--rose-soft); border-color: #fda4af; }
+
+    .tier-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: rgba(255,255,255,0.85);
+    }
+    .prob-big {
+      font-size: 2.35rem;
+      font-weight: 800;
+      margin: 6px 0 4px;
+      line-height: 1.1;
+    }
+    .gauge-wrap {
+      position: relative;
+      height: 14px;
+      background: linear-gradient(90deg, #10b981 0%, #f59e0b 45%, #e11d48 100%);
+      border-radius: 999px;
+      margin: 12px 0 6px;
+    }
+    .gauge-marker {
+      position: absolute;
+      top: -4px;
+      width: 4px;
+      height: 22px;
+      background: #0f172a;
+      border-radius: 2px;
+      transform: translateX(-50%);
+    }
+    .gauge-cutoff {
+      position: absolute;
+      top: -3px;
+      width: 2px;
+      height: 20px;
+      border-left: 2px dashed #ffffff;
+      left: 40%;
+    }
+    .gauge-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    /* Driver Bars */
+    .driver-row {
+      display: grid;
+      grid-template-columns: 155px 1fr 74px;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .driver-row:last-child { border-bottom: 0; }
+    .driver-bar-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .driver-bar-fill { height: 100%; border-radius: 999px; }
+    .fill-up { background: var(--rose); }
+    .fill-down { background: var(--teal); }
+    .fill-flat { background: var(--subtle); }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--surface-soft); font-weight: 700; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    tr.winner-row { background: #eff6ff; font-weight: 600; }
+
+    /* Chart Cards */
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+    .chart-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 22px;
+      align-items: center;
+    }
+    @media (max-width: 960px) { .chart-layout { grid-template-columns: 1fr; } }
+    .chart-img {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .interp-panel {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 15px 16px;
+      font-size: 0.88rem;
+    }
+    .interp-panel h4 {
+      margin: 10px 0 3px;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+    }
+    .interp-panel h4:first-child { margin-top: 0; }
+    .interp-panel p { margin: 0 0 8px; color: var(--text); }
+
+    /* Pipeline steps */
+    .step-flow {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 14px 0 6px;
+    }
+    @media (max-width: 820px) { .step-flow { grid-template-columns: 1fr; } }
+    .step-node {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.84rem;
+    }
+    .step-node strong { display: block; margin-bottom: 4px; color: var(--text); }
+
+    /* Interactive Threshold Explorer */
+    .slider-wrap {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-top: 12px;
+    }
+    .cm-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .cm-cell {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .cm-good { background: var(--teal-soft); border-color: #a7f3d0; }
+    .cm-warn { background: var(--amber-soft); border-color: #fde68a; }
+    .cm-bad { background: var(--rose-soft); border-color: #fecdd3; }
+
+    /* Code / API blocks */
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.83rem;
+      line-height: 1.5;
+    }
+    textarea.json-box {
+      width: 100%;
+      min-height: 165px;
+      font-family: Consolas, monospace;
+      font-size: 0.84rem;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    .consensus-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      margin-top: 6px;
+      font-size: 0.84rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand-row">
+        <div class="brand">
+          <h1>Diabetes Risk AI Studio</h1>
+          <p>End-to-end Machine Learning &amp; FastAPI Screening App </p>
+        </div>
+        <div class="header-badges">
+          <span class="pill" id="hdr-model">Model: Loading…</span>
+          <a class="pill" href="/docs" target="_blank">⚡ Swagger API Docs</a>
+          <a class="pill" href="/health" target="_blank">💚 API Health</a>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="predict">🩺 1. Live Risk Predictor</button>
+        <button class="tab-btn" data-tab="data">🧹 2. Data &amp; Preprocessing</button>
+        <button class="tab-btn" data-tab="train">🧠 3. Training &amp; Testing</button>
+        <button class="tab-btn" data-tab="eval">📊 4. Evaluation &amp; Graphs</button>
+        <button class="tab-btn" data-tab="api">⚡ 5. FastAPI &amp; Deployment</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== TAB 1: LIVE PREDICTOR ==================== -->
+    <section id="tab-predict" class="tab-panel active">
+      <div class="explain-box">
+        <strong>How to use this tool:</strong> Enter 8 routine clinical measurements below—or click a <strong>Sample Patient</strong> button to test instantly. The AI predicts diabetes risk (0%–100%) and explains in plain English <em>which measurements raised or lowered the score</em>.
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Patient Measurements</h2>
+          <p class="card-sub">Normal reference ranges are shown under each box. Entering <code>0</code> for clinical lab values (like Insulin) automatically uses the safe training median.</p>
+
+          <div class="presets">
+            <span class="preset-label">Try a Sample Patient:</span>
+            <button type="button" class="preset-btn" onclick="loadPreset('low')">🟢 Healthy Young Adult</button>
+            <button type="button" class="preset-btn" onclick="loadPreset('borderline')">🟡 Borderline Risk</button>
+            <button type="button" class="preset-btn" onclick="loadPreset('high')">🔴 High-Risk Profile</button>
+          </div>
+
+          <form id="predict-form">
+            <div class="form-grid" id="form-fields"></div>
+            <button type="submit" class="submit-btn" id="predict-btn">Analyze Diabetes Risk</button>
+          </form>
+
+          <div class="warn-box" style="margin-top:14px;">
+            <strong>Educational Disclaimer:</strong> This AI tool demonstrates clinical risk screening on historical data and is <strong>not a medical diagnosis</strong>. Always consult a qualified healthcare professional.
+          </div>
+        </div>
+
+        <div class="card" id="result-card">
+          <h2>AI Risk Assessment &amp; Explanation</h2>
+          <p class="card-sub">Submit measurements on the left to see the personalized risk breakdown.</p>
+          <div id="result-empty" class="explain-box" style="margin-bottom:0;">
+            <strong>Ready to predict:</strong> Click <em>"Borderline Risk"</em> or <em>"High-Risk Profile"</em> and press <strong>Analyze Diabetes Risk</strong> to see how the model reasons about an individual patient.
+          </div>
+
+          <div id="result-body" style="display:none;">
+            <div id="result-hero" class="result-hero">
+              <span class="tier-badge" id="res-tier">--</span>
+              <div class="prob-big" id="res-prob">--%</div>
+              <div id="res-summary" style="font-size:0.9rem;"></div>
+              <div class="gauge-wrap">
+                <div class="gauge-cutoff" title="Screening cutoff (40%)"></div>
+                <div class="gauge-marker" id="gauge-marker" style="left:0%;"></div>
+              </div>
+              <div class="gauge-labels">
+                <span>0% (Very Low)</span>
+                <span>40% Screening Cutoff</span>
+                <span>100% (Very High)</span>
+              </div>
+            </div>
+
+            <h3 style="margin:14px 0 6px; font-size:0.98rem;">Why did the AI give this score?</h3>
+            <p style="margin:0 0 10px; font-size:0.83rem; color:var(--muted);">
+              Each bar shows how much that measurement pushed risk <strong style="color:var(--rose)">UP</strong> or <strong style="color:var(--teal)">DOWN</strong> relative to a typical patient.
+            </p>
+            <div id="driver-list"></div>
+
+            <h3 style="margin:16px 0 6px; font-size:0.95rem;">What do all 3 trained models say?</h3>
+            <div id="consensus-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DATA & PREPROCESSING ==================== -->
+    <section id="tab-data" class="tab-panel">
+      <div class="grid-4" id="data-kpis"></div>
+
+      <div class="card">
+        <h2>Step 1: Why Data Preprocessing Matters (Plain English)</h2>
+        <div class="explain-box">
+          <strong>The hidden problem in the raw hospital data:</strong> When nurses or labs skipped a test (like 2-hour Insulin or Skin Thickness), the original dataset recorded <code>0</code> instead of leaving it blank. A living person cannot have <strong>0 blood sugar</strong> or <strong>0 blood pressure</strong>! If we didn't fix those zeros, the AI would learn false patterns.
+        </div>
+        <p class="card-sub">
+          <strong>How we fixed it without cheating ("No Data Leakage"):</strong> First we split the 768 patients into <strong>80% Training (614)</strong> and <strong>20% Unseen Test (154)</strong>. Then we replaced impossible zeros using the middle value (median) computed <em>only from the training group</em>—so the model never peeks at test patients during preparation.
+        </p>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Measurement</th>
+                <th>What It Means</th>
+                <th>Normal Range</th>
+                <th>Impossible Zeros Fixed</th>
+                <th>Imputed Median</th>
+              </tr>
+            </thead>
+            <tbody id="feature-audit-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="eda-charts"></div>
+    </section>
+
+    <!-- ==================== TAB 3: TRAINING & TESTING ==================== -->
+    <section id="tab-train" class="tab-panel">
+      <div class="card">
+        <h2>Step 2 &amp; 3: How the Models Were Built, Trained &amp; Tested</h2>
+        <p class="card-sub">Think of training a machine learning model like preparing a medical student for board exams:</p>
+        <div class="step-flow">
+          <div class="step-node"><strong>1. Clean &amp; Split</strong>80% of patients (614) form the study textbook; 20% (154) are locked away as the final unseen exam.</div>
+          <div class="step-node"><strong>2. Balance Classes</strong>Only 35% of patients have diabetes. We weight diabetic cases higher so models don't ignore them.</div>
+          <div class="step-node"><strong>3. 5-Fold Cross-Validation</strong>We run 5 mini practice exams inside the 80% training set to verify performance isn't lucky.</div>
+          <div class="step-node"><strong>4. Train 3 Models</strong>We compare a linear model (Logistic Regression) against two tree ensembles (Random Forest &amp; Gradient Boosting).</div>
+          <div class="step-node"><strong>5. Final Unseen Test</strong>The winning model is graded once on the locked 154 test patients to measure real-world accuracy.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Train vs Cross-Validation vs Test Comparison (Overfitting Check)</h2>
+        <div class="explain-box">
+          <strong>How to read this table:</strong> <strong>ROC-AUC</strong> measures how well a model ranks diabetic patients above healthy patients (<code>0.50</code> = random guessing, <code>1.00</code> = perfect). If <em>Train AUC</em> is huge (e.g. 0.99) while <em>Test AUC</em> drops sharply, the model memorized noise (<strong>overfitting</strong>). A small gap means trustworthy generalization!
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>5-Fold CV ROC-AUC</th>
+                <th>Train ROC-AUC</th>
+                <th>Unseen Test ROC-AUC</th>
+                <th>Overfit Gap</th>
+                <th>Test Recall (Caught)</th>
+                <th>Test Precision</th>
+                <th>F1 Score</th>
+              </tr>
+            </thead>
+            <tbody id="model-table-body"></tbody>
+          </table>
+        </div>
+        <div id="winner-takeaway" class="warn-box" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h2>📘 What is Logistic Regression?</h2>
+          <p class="card-sub">Draws a smooth weighted formula combining all 8 measurements. Simple, fast, and hard to overfit on small clinical datasets (~768 rows).</p>
+        </div>
+        <div class="card">
+          <h2>🌲 What is Random Forest?</h2>
+          <p class="card-sub">Builds 90 independent decision trees on random subsets of patients and averages their votes. Great at spotting threshold rules (e.g., high Glucose + high BMI).</p>
+        </div>
+        <div class="card">
+          <h2>🚀 What is Gradient Boosting?</h2>
+          <p class="card-sub">Builds 90 trees one after another—each new tree focuses specifically on correcting the patients that earlier trees got wrong.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: EVALUATION & GRAPHS ==================== -->
+    <section id="tab-eval" class="tab-panel">
+      <div class="grid-4" id="eval-kpis"></div>
+
+      <div class="card">
+        <h2>Interactive Screening Cutoff Explorer (Try Moving the Slider!)</h2>
+        <p class="card-sub">
+          The AI outputs a probability from 0% to 100%. We must pick a <strong>cutoff</strong> to decide when to flag a patient for follow-up testing. Drag the slider below to see the real trade-off on our 154 unseen test patients:
+        </p>
+        <div class="slider-wrap">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <label for="thresh-slider" style="font-weight:700;">Decision Cutoff: <span id="thresh-val" style="color:var(--primary); font-size:1.15rem;">40%</span></label>
+            <span id="thresh-summary" style="font-size:0.88rem; color:var(--muted);"></span>
+          </div>
+          <input id="thresh-slider" type="range" min="0.20" max="0.70" step="0.05" value="0.40" style="width:100%; margin:10px 0;" />
+          <div class="cm-grid" id="live-cm"></div>
+        </div>
+      </div>
+
+      <div id="eval-charts"></div>
+    </section>
+
+    <!-- ==================== TAB 5: FASTAPI & DEPLOYMENT ==================== -->
+    <section id="tab-api" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Step 5: Production FastAPI Endpoints</h2>
+          <p class="card-sub">The trained pipeline (`MedianImputer` + winning model) is packaged into a single deployable bundle served by FastAPI + Uvicorn.</p>
+          <table>
+            <thead><tr><th>Method &amp; Path</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><code>GET /health</code></td><td>Readiness probe confirming the model is loaded in memory.</td></tr>
+              <tr><td><code>POST /predict</code></td><td>Accepts patient JSON, auto-imputes missing 0s, returns probability, risk tier, and per-feature drivers.</td></tr>
+              <tr><td><code>GET /api/report</code></td><td>Returns preprocessing audit, 5-fold CV stats, and test metrics as JSON.</td></tr>
+              <tr><td><code>GET /docs</code></td><td>Auto-generated interactive Swagger UI for developers.</td></tr>
+            </tbody>
+          </table>
+
+          <h3 style="margin:18px 0 6px; font-size:0.95rem;">PowerShell Quick Test</h3>
+          <pre>Invoke-RestMethod -Uri http://127.0.0.1:8000/predict -Method Post `
+  -ContentType 'application/json' `
+  -Body '{"Pregnancies":2,"Glucose":148,"BloodPressure":72,"SkinThickness":35,"Insulin":125,"BMI":33.6,"DiabetesPedigreeFunction":0.627,"Age":50}'</pre>
+
+          <h3 style="margin:14px 0 6px; font-size:0.95rem;">cURL Quick Test</h3>
+          <pre>curl -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" \
+  -d '{"Pregnancies":2,"Glucose":148,"BloodPressure":72,"SkinThickness":35,"Insulin":125,"BMI":33.6,"DiabetesPedigreeFunction":0.627,"Age":50}'</pre>
+        </div>
+
+        <div class="card">
+          <h2>Live API Playground (<code>POST /predict</code>)</h2>
+          <p class="card-sub">Edit the JSON payload below and click <strong>Send API Request</strong> to inspect the exact JSON returned by FastAPI.</p>
+          <textarea id="api-payload" class="json-box">{
+  "Pregnancies": 2,
+  "Glucose": 148,
+  "BloodPressure": 72,
+  "SkinThickness": 35,
+  "Insulin": 125,
+  "BMI": 33.6,
+  "DiabetesPedigreeFunction": 0.627,
+  "Age": 50
+}</textarea>
+          <button type="button" class="submit-btn" onclick="sendRawApi()">Send API Request</button>
+          <pre id="api-response" style="margin-top:14px; min-height:170px;">Click "Send API Request" to see live JSON response…</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let REPORT = null;
+
+    const PRESETS = {
+      low: { Pregnancies: 1, Glucose: 92, BloodPressure: 68, SkinThickness: 22, Insulin: 85, BMI: 23.4, DiabetesPedigreeFunction: 0.24, Age: 26 },
+      borderline: { Pregnancies: 3, Glucose: 128, BloodPressure: 78, SkinThickness: 30, Insulin: 135, BMI: 31.2, DiabetesPedigreeFunction: 0.48, Age: 38 },
+      high: { Pregnancies: 6, Glucose: 168, BloodPressure: 86, SkinThickness: 38, Insulin: 210, BMI: 36.8, DiabetesPedigreeFunction: 0.78, Age: 52 },
+    };
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    function loadPreset(name) {
+      const p = PRESETS[name];
+      Object.entries(p).forEach(([k, v]) => {
+        const el = document.querySelector(`[name="${k}"]`);
+        if (el) {
+          el.value = v;
+          updateFieldBadge(k, v);
+        }
+      });
+    }
+
+    function updateFieldBadge(key, val) {
+      const tag = document.getElementById('tag-' + key);
+      if (!tag) return;
+      const num = Number(val);
+      if (['Glucose', 'BloodPressure', 'SkinThickness', 'Insulin', 'BMI'].includes(key) && num === 0) {
+        tag.textContent = '0 -> auto-median';
+        tag.className = 'status-tag status-warn';
+        return;
+      }
+      if (key === 'Glucose') {
+        tag.textContent = num >= 140 ? 'Elevated' : (num >= 115 ? 'Borderline' : 'Normal');
+        tag.className = 'status-tag ' + (num >= 140 ? 'status-high' : (num >= 115 ? 'status-warn' : 'status-ok'));
+      } else if (key === 'BMI') {
+        tag.textContent = num >= 30 ? 'High (>=30)' : (num >= 25 ? 'Overweight' : 'Healthy');
+        tag.className = 'status-tag ' + (num >= 30 ? 'status-high' : (num >= 25 ? 'status-warn' : 'status-ok'));
+      } else if (key === 'BloodPressure') {
+        tag.textContent = num >= 90 ? 'High' : (num >= 80 ? 'Elevated' : 'Normal');
+        tag.className = 'status-tag ' + (num >= 90 ? 'status-high' : (num >= 80 ? 'status-warn' : 'status-ok'));
+      } else {
+        tag.textContent = 'Valid';
+        tag.className = 'status-tag status-ok';
+      }
+    }
+
+    function buildForm(report) {
+      const container = document.getElementById('form-fields');
+      const meta = report.feature_metadata;
+      container.innerHTML = report.feature_order.map(f => {
+        const m = meta[f];
+        return `
+          <div class="field" title="${m.plain_desc} ${m.clinical_note}">
+            <div class="field-top">
+              <span class="field-title">${m.label}</span>
+              <span class="field-unit">${m.unit}</span>
+            </div>
+            <input name="${f}" type="number" step="${m.kind === 'int' ? '1' : 'any'}"
+                   min="0" max="${m.max}" value="${m.default}" required
+                   oninput="updateFieldBadge('${f}', this.value)" />
+            <div class="field-hint">
+              <span>${m.normal_range}</span>
+              <span id="tag-${f}" class="status-tag status-ok">Valid</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+      report.feature_order.forEach(f => updateFieldBadge(f, meta[f].default));
+    }
+
+    document.getElementById('predict-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('predict-btn');
+      btn.disabled = true;
+      btn.textContent = 'Analyzing patient profile…';
+
+      const payload = {};
+      document.querySelectorAll('#predict-form input').forEach(inp => {
+        payload[inp.name] = Number(inp.value);
+      });
+
+      try {
+        const res = await fetch('/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        renderPrediction(data);
+      } catch (err) {
+        alert('Prediction failed: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Analyze Diabetes Risk';
+      }
+    });
+
+    function renderPrediction(data) {
+      document.getElementById('result-empty').style.display = 'none';
+      document.getElementById('result-body').style.display = 'block';
+
+      const hero = document.getElementById('result-hero');
+      hero.className = 'result-hero ' + data.risk_tier_code;
+      document.getElementById('res-tier').textContent = data.risk_tier;
+      document.getElementById('res-prob').textContent = (data.diabetes_probability * 100).toFixed(1) + '%';
+      document.getElementById('res-summary').textContent = data.plain_english_summary;
+      document.getElementById('gauge-marker').style.left = Math.min(99, Math.max(1, data.diabetes_probability * 100)) + '%';
+
+      const maxShare = Math.max(...data.drivers.map(d => d.impact_share_pct), 1);
+      document.getElementById('driver-list').innerHTML = data.drivers.map(d => {
+        const cls = d.direction === 'increases' ? 'fill-up' : (d.direction === 'decreases' ? 'fill-down' : 'fill-flat');
+        const dirWord = d.direction === 'increases' ? '▲ Pushes UP' : (d.direction === 'decreases' ? '▼ Pulls DOWN' : '• Neutral');
+        const width = Math.max(6, (d.impact_share_pct / maxShare) * 100);
+        const imputed = d.was_imputed ? ' (0 auto-imputed)' : '';
+        return `
+          <div class="driver-row">
+            <div>
+              <strong>${d.feature}</strong><br/>
+              <span style="font-size:0.75rem; color:var(--subtle);">Val: ${d.value}${imputed} | Med: ${d.dataset_median}</span>
+            </div>
+            <div class="driver-bar-track"><div class="driver-bar-fill ${cls}" style="width:${width}%"></div></div>
+            <div style="text-align:right; font-size:0.78rem; font-weight:700;">${dirWord}<br/><span style="color:var(--subtle); font-weight:400;">${d.impact_share_pct}%</span></div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('consensus-list').innerHTML = data.model_consensus.map(m => {
+        const pct = (m.probability * 100).toFixed(1) + '%';
+        const tag = m.prediction === 1 ? '⚠️ Flagged' : '✅ Low Risk';
+        return `<div class="consensus-row"><span><strong>${m.model_name}</strong></span><span>${pct} &nbsp; <strong>${tag}</strong></span></div>`;
+      }).join('');
+    }
+
+    function chartCardHtml(imgName, title, what, how, takeaway) {
+      return `
+        <div class="chart-card">
+          <h2 style="margin:0 0 14px;">${title}</h2>
+          <div class="chart-layout">
+            <img class="chart-img" src="/plots/${imgName}" alt="${title}" loading="lazy" />
+            <div class="interp-panel">
+              <h4>What this chart shows</h4>
+              <p>${what}</p>
+              <h4>How to read it</h4>
+              <p>${how}</p>
+              <h4>Plain-English Takeaway</h4>
+              <p>${takeaway}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDataTab(report) {
+      const ds = report.dataset;
+      const sp = report.split;
+      document.getElementById('data-kpis').innerHTML = `
+        <div class="kpi"><div class="kpi-label">Total Patients</div><div class="kpi-val">${ds.n_rows}</div><div class="kpi-note">${ds.n_features} clinical measurements each</div></div>
+        <div class="kpi"><div class="kpi-label">Impossible Zeros Fixed</div><div class="kpi-val">${ds.total_invalid_zeros}</div><div class="kpi-note">Replaced with training medians</div></div>
+        <div class="kpi"><div class="kpi-label">Diabetic Cases</div><div class="kpi-val">${ds.class_counts.positive} (${ds.class_counts.positive_pct}%)</div><div class="kpi-note">vs ${ds.class_counts.negative} non-diabetic (${ds.class_counts.negative_pct}%)</div></div>
+        <div class="kpi"><div class="kpi-label">Train / Test Split</div><div class="kpi-val">${sp.train_rows} / ${sp.test_rows}</div><div class="kpi-note">80% study / 20% unseen exam</div></div>
+      `;
+
+      document.getElementById('feature-audit-body').innerHTML = report.feature_order.map(f => {
+        const c = ds.columns[f];
+        const m = report.feature_metadata[f];
+        const zText = c.treated_as_missing
+          ? `<span class="status-high">${c.zero_count} (${c.zero_pct}%)</span>`
+          : `<span class="status-ok">${c.zero_count} (valid 0s)</span>`;
+        return `
+          <tr>
+            <td><strong>${m.label}</strong></td>
+            <td>${m.plain_desc}</td>
+            <td>${m.normal_range}</td>
+            <td>${zText}</td>
+            <td>${report.train_medians[f]} ${m.unit}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('eda-charts').innerHTML = [
+        chartCardHtml(
+          '01_missing_zeros.png',
+          'Chart 1: Data Quality Audit — Finding Hidden Missing Values',
+          'Counts how many patients had a 0 recorded for each measurement in the raw hospital CSV.',
+          'Red bars are biologically impossible zeros (like 0 Insulin or 0 BMI) that were replaced with the training median. Teal (Pregnancies) is a real zero and kept as-is.',
+          `Nearly half of Insulin entries (${ds.columns.Insulin.zero_count} patients, ${ds.columns.Insulin.zero_pct}%) and ${ds.columns.SkinThickness.zero_pct}% of SkinThickness entries were hidden zeros. Fixing them prevents the AI from treating missing lab work as "zero insulin."`
+        ),
+        chartCardHtml(
+          '02_class_balance.png',
+          'Chart 2: How Common Is Diabetes in This Dataset?',
+          'Compares the number of non-diabetic patients (teal) versus diabetic patients (red).',
+          'Bar height shows patient count. Notice the dataset is imbalanced: roughly 2 non-diabetic patients for every 1 diabetic patient.',
+          `Because only ${ds.class_counts.positive_pct}% of patients are diabetic, a lazy model that always guesses "Healthy" would still be ${ds.class_counts.negative_pct}% accurate—yet miss every sick patient! That is why we use class weighting and check Recall.`
+        ),
+        chartCardHtml(
+          '03_correlation_heatmap.png',
+          'Chart 3: Correlation Map — Which Measurements Move Together?',
+          'Shows the linear relationship (-1 to +1) between every pair of measurements and Diabetes (Outcome, bottom row).',
+          'Darker red means two numbers rise together; blue would mean one falls as the other rises; near 0 means little direct link.',
+          'Look at the bottom row (Outcome): Glucose has the strongest positive link (+0.49), followed by BMI (+0.31), Age (+0.24), and Pregnancies (+0.22).'
+        ),
+        chartCardHtml(
+          '04_feature_distributions.png',
+          'Chart 4: Healthy vs Diabetic Patient Profiles',
+          'Overlays the distribution of the 4 key measurements for healthy patients (teal) vs diabetic patients (red).',
+          'Where the red curve shifts right of the teal curve, diabetic patients tend to have higher values. Dashed orange lines mark clinical warning cutoffs.',
+          'Diabetic patients clearly cluster at higher Glucose (median ~140 vs ~107 mg/dL) and higher BMI, visually confirming why these dominate the AI predictions.'
+        ),
+      ].join('');
+    }
+
+    function renderTrainAndEvalTabs(report) {
+      const bestKey = report.best_model_key;
+      const keys = ['logistic_regression', 'random_forest', 'gradient_boosting'];
+
+      document.getElementById('model-table-body').innerHTML = keys.map(k => {
+        const m = report.models[k];
+        const tm = m.test_metrics;
+        const win = k === bestKey ? '🏆 ' : '';
+        return `
+          <tr class="${k === bestKey ? 'winner-row' : ''}">
+            <td>${win}${m.name}</td>
+            <td>${m.cv_roc_auc_mean.toFixed(4)} ± ${m.cv_roc_auc_std.toFixed(4)}</td>
+            <td>${m.train_metrics.roc_auc.toFixed(4)}</td>
+            <td><strong>${tm.roc_auc.toFixed(4)}</strong></td>
+            <td>${m.overfitting_gap_auc >= 0 ? '+' : ''}${m.overfitting_gap_auc.toFixed(4)}</td>
+            <td>${(tm.recall * 100).toFixed(1)}% (${tm.tp}/${tm.tp + tm.fn})</td>
+            <td>${(tm.precision * 100).toFixed(1)}%</td>
+            <td>${tm.f1.toFixed(4)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const best = report.models[bestKey];
+      const btm = best.test_metrics;
+      document.getElementById('winner-takeaway').innerHTML =
+        `<strong>Why ${best.name} Won:</strong> It achieved the highest 5-Fold Cross-Validation ROC-AUC (<strong>${best.cv_roc_auc_mean.toFixed(4)}</strong>) and Test ROC-AUC (<strong>${btm.roc_auc.toFixed(4)}</strong>) with a tiny Train-to-Test gap (<strong>${best.overfitting_gap_auc.toFixed(4)}</strong>). On a compact 614-patient dataset, simpler regularized models generalize more reliably than deep tree ensembles that start memorizing training quirks.`;
+
+      document.getElementById('eval-kpis').innerHTML = `
+        <div class="kpi"><div class="kpi-label">Test ROC-AUC</div><div class="kpi-val">${btm.roc_auc.toFixed(3)}</div><div class="kpi-note">0.50 = random coin flip, 1.00 = perfect</div></div>
+        <div class="kpi"><div class="kpi-label">Diabetic Cases Caught</div><div class="kpi-val">${(btm.recall * 100).toFixed(1)}%</div><div class="kpi-note">${btm.tp} of ${btm.tp + btm.fn} diabetic test patients</div></div>
+        <div class="kpi"><div class="kpi-label">Healthy Cleared</div><div class="kpi-val">${(btm.specificity * 100).toFixed(1)}%</div><div class="kpi-note">${btm.tn} of ${btm.tn + btm.fp} healthy test patients</div></div>
+        <div class="kpi"><div class="kpi-label">Overall Accuracy</div><div class="kpi-val">${(btm.accuracy * 100).toFixed(1)}%</div><div class="kpi-note">${btm.tp + btm.tn} correct out of ${report.split.test_rows} unseen</div></div>
+      `;
+
+      document.getElementById('eval-charts').innerHTML = [
+        chartCardHtml(
+          '05_model_comparison.png',
+          'Chart 5: Side-by-Side Model Benchmark',
+          'Compares all 3 models across 5 key evaluation metrics on the 154 unseen test patients.',
+          'Taller bars are better. Look at CV ROC-AUC and Test ROC-AUC for overall ranking power, and Recall for how many diabetic patients are caught.',
+          'All three models perform strongly (0.82–0.84 AUC). Tree ensembles catch slightly more cases at the 0.40 cutoff, while Logistic Regression leads in overall probability ranking and consistency.'
+        ),
+        chartCardHtml(
+          '06_roc_and_pr_curves.png',
+          'Chart 6: ROC Curve & Precision-Recall Curve',
+          'Left: Shows the trade-off between catching diabetic cases (up) and raising false alarms (right) at every possible threshold. Right: Precision vs Recall.',
+          'On the ROC curve (left), a curve hugging the top-left corner is better; the dotted diagonal is a blind coin flip. On the PR curve (right), higher curves mean more accurate alerts.',
+          `The winning model sits far above the coin-flip diagonal (ROC-AUC = ${btm.roc_auc.toFixed(3)}, PR-AUC = ${best.pr_auc.toFixed(3)}), meaning it reliably separates high-risk from low-risk patients.`
+        ),
+        chartCardHtml(
+          '07_confusion_matrix_threshold.png',
+          'Chart 7: Confusion Matrix & Why We Chose a 40% Cutoff',
+          'Left: Exact counts of right and wrong predictions on the 154 unseen patients. Right: How Recall and Precision change as you move the decision cutoff.',
+          'Green diagonal cells are correct decisions; red cells are mistakes. On the right graph, moving the orange dashed cutoff left catches more sick patients (red line rises) at the cost of more false alarms (blue line dips).',
+          `At the 40% cutoff, the model catches ${btm.tp} out of ${btm.tp + btm.fn} diabetic patients (${(btm.recall*100).toFixed(1)}% Recall) while missing ${btm.fn}. For medical screening, catching possible diabetes early is worth a few extra confirmatory blood tests.`
+        ),
+        chartCardHtml(
+          '08_feature_importance.png',
+          'Chart 8: What Measurements Matter Most to the AI?',
+          'Ranks all 8 measurements by how heavily the winning model relies on them, plus whether higher values raise or lower diabetes risk.',
+          'Longer bars mean greater influence on the final risk score. Red bars mean higher values increase risk.',
+          'Plasma Glucose is the #1 driver, followed by BMI, Diabetes Pedigree (family history), and Age—matching clinical endocrinology knowledge.'
+        ),
+      ].join('');
+
+      updateThresholdExplorer(0.40);
+    }
+
+    function updateThresholdExplorer(t) {
+      if (!REPORT) return;
+      document.getElementById('thresh-val').textContent = Math.round(t * 100) + '%';
+      const yTrue = REPORT.test_y_true;
+      const probs = REPORT.models[REPORT.best_model_key].test_probabilities;
+      let tp = 0, tn = 0, fp = 0, fn = 0;
+      for (let i = 0; i < yTrue.length; i++) {
+        const pred = probs[i] >= t ? 1 : 0;
+        if (yTrue[i] === 1 && pred === 1) tp++;
+        else if (yTrue[i] === 0 && pred === 0) tn++;
+        else if (yTrue[i] === 0 && pred === 1) fp++;
+        else fn++;
+      }
+      const recall = tp / Math.max(tp + fn, 1);
+      const prec = tp / Math.max(tp + fp, 1);
+      const acc = (tp + tn) / yTrue.length;
+
+      document.getElementById('thresh-summary').innerHTML =
+        `Accuracy: <strong>${(acc * 100).toFixed(1)}%</strong> &nbsp;|&nbsp; Recall (Cases Caught): <strong>${(recall * 100).toFixed(1)}%</strong> &nbsp;|&nbsp; Precision: <strong>${(prec * 100).toFixed(1)}%</strong>`;
+
+      document.getElementById('live-cm').innerHTML = `
+        <div class="cm-cell cm-good"><strong>✅ Correctly Cleared (True Negative): ${tn}</strong><br/><span style="font-size:0.83rem;">Healthy patients correctly told they are low risk.</span></div>
+        <div class="cm-cell cm-warn"><strong>⚠️ False Alarms (False Positive): ${fp}</strong><br/><span style="font-size:0.83rem;">Healthy patients flagged for a quick follow-up blood test.</span></div>
+        <div class="cm-cell cm-bad"><strong>❌ Missed Cases (False Negative): ${fn}</strong><br/><span style="font-size:0.83rem;">Diabetic patients missed at this cutoff (we want this low!).</span></div>
+        <div class="cm-cell cm-good"><strong>🎯 Correctly Flagged (True Positive): ${tp}</strong><br/><span style="font-size:0.83rem;">Diabetic patients caught early for care.</span></div>
+      `;
+    }
+
+    document.getElementById('thresh-slider').addEventListener('input', (e) => {
+      updateThresholdExplorer(Number(e.target.value));
+    });
+
+    async function sendRawApi() {
+      const box = document.getElementById('api-response');
+      try {
+        const body = JSON.parse(document.getElementById('api-payload').value);
+        const res = await fetch('/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const json = await res.json();
+        box.textContent = `HTTP ${res.status}\n` + JSON.stringify(json, null, 2);
+      } catch (err) {
+        box.textContent = 'Error: ' + err.message;
+      }
+    }
+
+    async function init() {
+      const res = await fetch('/api/report');
+      REPORT = await res.json();
+      document.getElementById('hdr-model').textContent = `Active: ${REPORT.best_model_name} (Cutoff ${(REPORT.default_threshold * 100).toFixed(0)}%)`;
+      buildForm(REPORT);
+      renderDataTab(REPORT);
+      renderTrainAndEvalTabs(REPORT);
+    }
+
+    init();
+  </script>
+</body>
+</html>
